@@ -36,10 +36,7 @@ resource "aws_dynamodb_table" "kb_sync_status" {
   billing_mode = "PAY_PER_REQUEST"
   region       = data.aws_region.current.region
 
-  deletion_protection_enabled = true
-
   hash_key = "kb_datasource_id"
-
   attribute {
     name = "kb_datasource_id"
     type = "S"
