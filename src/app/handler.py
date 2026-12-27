@@ -10,8 +10,8 @@ logger.setLevel(logging.INFO)
 
 def handle_s3_event(event: dict[str, Any]) -> None:
     logger.info("Handling S3 trigger")
-    bucket = event["Records"][0]["s3"]["bucket"]["name"]
-    key = event["Records"][0]["s3"]["object"]["key"]
+    bucket = event["detail"]["bucket"]["name"]
+    key = event["detail"]["object"]["key"]
     matching_datasources = [definition for definition in KB_DATASOURCE_DEFINITIONS if definition.matches(bucket, key)]
     if not matching_datasources:
         logger.warning("Object s3://%s/%s does not match with any KB data source definition - ignoring", bucket, key)

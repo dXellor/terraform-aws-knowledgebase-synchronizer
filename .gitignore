@@ -211,3 +211,5 @@ terraform.rc
 
 # End of https://www.toptal.com/developers/gitignore/api/terraform,python
 
+# Lambda build artifacts
+dist/

@@ -1,8 +1,7 @@
 import json
 import os
 from dataclasses import dataclass
-from typing import Any
-from urllib.parse import unquote_plus, urlparse
+from urllib.parse import urlparse
 
 @dataclass(frozen=True)
 class KbDatasource:
@@ -24,7 +23,7 @@ class KbDatasource:
 
     def matches(self, bucket: str, key: str) -> bool:
         """Check a if object change matches to datasource setup"""
-        return bucket == self.s3_bucket_name and unquote_plus(key).startswith(self.s3_prefix)
+        return bucket == self.s3_bucket_name and key.startswith(self.s3_prefix)
 
 
 def _load_kb_datasource_definitions() -> list[KbDatasource]:
