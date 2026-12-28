@@ -144,7 +144,7 @@ resource "aws_bedrockagent_data_source" "this" {
 
 ### Automatic sync
 
-module "kb_sync" {
+module "kb_synchronizer" {
   source = "../../"
 
   region                    = var.region
