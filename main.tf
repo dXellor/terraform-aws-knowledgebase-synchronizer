@@ -277,6 +277,20 @@ resource "aws_sfn_state_machine" "kb_synchronization_poller" {
 /* -------------------------------------------------------------------------- */
 /*         DATASOURCE BUCKET MUST HAVE eventbridge=true configured            */
 
+data "aws_s3_bucket_notification" "source" {
+  for_each = var.verify_eventbridge ? local.datasources : {}
+
+  region = data.aws_region.current.region
+  bucket = each.value.bucket_name
+
+  lifecycle {
+    postcondition {
+      condition     = self.eventbridge
+      error_message = "EventBridge is not enabled on bucket \"${each.value.bucket_name}\" (data source \"${each.key}\"). Set eventbridge = true in its aws_s3_bucket_notification."
+    }
+  }
+}
+
 resource "aws_cloudwatch_event_rule" "kb_datasource_changes" {
   name   = var.prefix != "" ? "${var.prefix}-knowledge-base-s3-changes" : "knowledge-base-s3-changes"
   region = data.aws_region.current.region

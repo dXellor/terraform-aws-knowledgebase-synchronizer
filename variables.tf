@@ -24,6 +24,12 @@ variable "knowledgebase_datasources" {
   }
 }
 
+variable "verify_eventbridge" {
+  type        = bool
+  description = "Fail if a source bucket does not have EventBridge enabled."
+  default     = true
+}
+
 variable "region" {
   type        = string
   description = "AWS region"
