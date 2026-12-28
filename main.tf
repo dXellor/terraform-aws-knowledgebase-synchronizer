@@ -49,9 +49,7 @@ resource "aws_dynamodb_table" "kb_sync_status" {
     type = "S"
   }
 
-  tags = {
-
-  }
+  tags = var.tags
 }
 
 /* -------------------------------------------------------------------------- */
@@ -68,6 +66,8 @@ resource "aws_iam_role" "kb_synchronizer_fn" {
       Principal = { Service = "lambda.amazonaws.com" }
     }]
   })
+
+  tags = var.tags
 }
 
 resource "aws_iam_role_policy" "kb_synchronizer_fn" {
@@ -133,7 +133,7 @@ resource "aws_lambda_function" "kb_synchronizer" {
     }
   }
 
-  tags = {}
+  tags = var.tags
 }
 
 /* -------------------------------------------------------------------------- */
@@ -150,9 +150,11 @@ resource "aws_iam_role" "kb_synchronization_poller" {
       Principal = { Service = "states.amazonaws.com" }
     }]
   })
+
+  tags = var.tags
 }
 
-resource "aws_iam_role_policy" "kb_syncrhonization_poller" {
+resource "aws_iam_role_policy" "kb_synchronization_poller" {
   name_prefix = "kb-ingestion-poller-"
   role        = aws_iam_role.kb_synchronization_poller.id
   policy = jsonencode({
@@ -188,7 +190,9 @@ resource "aws_cloudwatch_log_group" "kb_synchronization_poller" {
   region            = data.aws_region.current.region
   retention_in_days = 30
 
-  depends_on = [aws_iam_role_policy.kb_syncrhonization_poller]
+  depends_on = [aws_iam_role_policy.kb_synchronization_poller]
+
+  tags = var.tags
 }
 
 resource "aws_sfn_state_machine" "kb_synchronization_poller" {
@@ -264,6 +268,8 @@ resource "aws_sfn_state_machine" "kb_synchronization_poller" {
     include_execution_data = true
     level                  = "ALL"
   }
+
+  tags = var.tags
 }
 
 /* -------------------------------------------------------------------------- */
@@ -284,6 +290,8 @@ resource "aws_cloudwatch_event_rule" "kb_datasource_changes" {
       }
     }
   })
+
+  tags = var.tags
 }
 
 resource "aws_cloudwatch_event_target" "kb_synchronizer" {

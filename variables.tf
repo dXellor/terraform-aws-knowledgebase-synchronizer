@@ -35,3 +35,9 @@ variable "prefix" {
   description = "String prefix that will be appended in front of resource names"
   default     = ""
 }
+
+variable "tags" {
+  type        = map(string)
+  description = "Tags to apply to knowledge base synchronizer provisioned resources"
+  default     = {}
+}
