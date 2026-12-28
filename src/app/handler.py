@@ -55,6 +55,10 @@ def start_next_pending_sync(finished: KbDatasource) -> None:
         definition for definition in KB_DATASOURCE_DEFINITIONS
         if definition.knowledge_base_id == finished.knowledge_base_id and definition.data_source_id in sync_required_ds
     ]
+
+    if not ready_to_process_ds:
+        logger.info("No pending syncs for knowledge base %s", finished.knowledge_base_id)
+        return
     ready_to_process_ds.sort(key=lambda definition: definition == finished)
     start_sync(ready_to_process_ds[0])
 

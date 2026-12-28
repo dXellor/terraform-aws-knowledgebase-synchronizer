@@ -74,7 +74,7 @@ resource "aws_iam_role_policy" "kb_synchronizer_fn" {
     Statement = [
       {
         Effect   = "Allow"
-        Action   = ["dynamodb:GetItem", "dynamodb:UpdateItem"]
+        Action   = ["dynamodb:GetItem", "dynamodb:Query", "dynamodb:UpdateItem"]
         Resource = aws_dynamodb_table.kb_sync_status.arn
       },
       {
