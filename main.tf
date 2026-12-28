@@ -7,7 +7,7 @@ data "aws_region" "current" {
 locals {
   kb_synchronizer_fn_name = var.prefix != "" ? "${var.prefix}-knowledge-base-synchronizer" : "knowledge-base-synchronizer"
 
-  # Manually creating ARN to pass to StepFunctions to aviod circular dependencies
+  # Manually creating ARN to pass to StepFunctions to avoid circular dependencies
   kb_synchronizer_fn_arn = "arn:${data.aws_partition.current.partition}:lambda:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:function:${local.kb_synchronizer_fn_name}"
 
   kb_ingestion_job_status_call = "arn:${data.aws_partition.current.partition}:states:::aws-sdk:bedrockagent:getIngestionJob"
@@ -29,7 +29,9 @@ locals {
   }
 }
 
-### Sync status table
+/* -------------------------------------------------------------------------- */
+/*                         Synchronization status table                       */
+/* -------------------------------------------------------------------------- */
 
 resource "aws_dynamodb_table" "kb_sync_status" {
   name         = var.prefix != "" ? "${var.prefix}-knowledgebase-sync-status" : "knowledgebase-sync-status"
@@ -52,7 +54,9 @@ resource "aws_dynamodb_table" "kb_sync_status" {
   }
 }
 
-### Lambda synchronizer
+/* -------------------------------------------------------------------------- */
+/*                            Lambda synchronizer                             */
+/* -------------------------------------------------------------------------- */
 
 resource "aws_iam_role" "kb_synchronizer_fn" {
   name_prefix = "kb-synchronizer-"
@@ -132,7 +136,9 @@ resource "aws_lambda_function" "kb_synchronizer" {
   tags = {}
 }
 
-### Poller
+/* -------------------------------------------------------------------------- */
+/*                       Synchronization Status Poller                        */
+/* -------------------------------------------------------------------------- */
 
 resource "aws_iam_role" "kb_synchronization_poller" {
   name_prefix = "kb-ingestion-poller-"
@@ -260,7 +266,10 @@ resource "aws_sfn_state_machine" "kb_synchronization_poller" {
   }
 }
 
-### Event Bridge - S3 notifications => DATASOURCE BUCKET MUST HAVE eventbridge=true
+/* -------------------------------------------------------------------------- */
+/*                   ### Event Bridge / S3 notifications                      */
+/* -------------------------------------------------------------------------- */
+/*         DATASOURCE BUCKET MUST HAVE eventbridge=true configured            */
 
 resource "aws_cloudwatch_event_rule" "kb_datasource_changes" {
   name   = var.prefix != "" ? "${var.prefix}-knowledge-base-s3-changes" : "knowledge-base-s3-changes"
