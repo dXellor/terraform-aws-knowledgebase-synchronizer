@@ -36,9 +36,14 @@ resource "aws_dynamodb_table" "kb_sync_status" {
   billing_mode = "PAY_PER_REQUEST"
   region       = data.aws_region.current.region
 
-  hash_key = "kb_datasource_id"
+  hash_key  = "knowledgebase_id"
+  range_key = "datasource_id"
   attribute {
-    name = "kb_datasource_id"
+    name = "knowledgebase_id"
+    type = "S"
+  }
+  attribute {
+    name = "datasource_id"
     type = "S"
   }
 

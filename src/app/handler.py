@@ -7,6 +7,7 @@ from app.helpers import bedrock, dynamo, events, stepfunctions
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
+MAX_RETRIES = 3
 
 def handle_s3_event(event: dict[str, Any]) -> None:
     logger.info("Handling S3 trigger")
@@ -31,19 +32,33 @@ def handle_poll_complete_event(event: dict[str, Any]) -> None:
     logger.info("Ingestion job finished with status %s", status)
 
     if status == "FAILED":
-        logger.info("Sync failed - restarting sync")
-        start_sync(ds)
+        handle_failed_sync(ds)
     elif status == "COMPLETE":
-        if dynamo.get_sync_required(ds):
-            logger.info("Sync complete and SYNC_REQ=true - starting new sync")
-            start_sync(ds)
-        else:
-            logger.info("Sync complete and SYNC_REQ=false - nothing to do")
+        dynamo.reset_retry_count(ds)
     else:
         logger.info("Unhandled ingestion status %s - ignoring", status)
 
+    start_next_pending_sync(ds)
+
+def handle_failed_sync(ds: KbDatasource) -> None:
+    retry = dynamo.increment_retry_count(ds)
+    if retry > MAX_RETRIES:
+        logger.error("Sync failed for %s after %s retries - giving up", ds.kb_datasource_id, MAX_RETRIES)
+        dynamo.reset_retry_count(ds)
+        return
+    logger.warning("Sync failed for %s - queueing retry %s/%s", ds.kb_datasource_id, retry, MAX_RETRIES)
+    dynamo.set_sync_required(ds, True)
+
+def start_next_pending_sync(finished: KbDatasource) -> None:
+    sync_required_ds = dynamo.get_sync_required_datasources(finished.knowledge_base_id)
+    ready_to_process_ds = [
+        definition for definition in KB_DATASOURCE_DEFINITIONS
+        if definition.knowledge_base_id == finished.knowledge_base_id and definition.data_source_id in sync_required_ds
+    ]
+    ready_to_process_ds.sort(key=lambda definition: definition == finished)
+    start_sync(ready_to_process_ds[0])
+
 def start_sync(ds: KbDatasource) -> None:
-    """Start the sync job && its poller; If blocked mark datasource for required sync job."""
     job_id = bedrock.start_ingestion(ds)
     if job_id is not None:
         stepfunctions.start_poller(ds, job_id)
