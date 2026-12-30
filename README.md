@@ -15,7 +15,7 @@ S3 object change → EventBridge → Lambda → Bedrock ingestion job → Step F
 
 ```hcl
 module "kb_synchronizer" {
-  source  = "<namespace>/knowledgebase-synchronizer/aws"
+  source  = "dxellor/knowledgebase-synchronizer/aws"
   version = "~> 0.1"
 
   prefix = "my-app"
