@@ -107,6 +107,14 @@ data "archive_file" "kb_synchronizer_src" {
   excludes    = [".venv", ".ruff_cache", "**/__pycache__/**"]
 }
 
+resource "aws_cloudwatch_log_group" "kb_synchronizer_fn" {
+  name              = "/aws/lambda/${local.kb_synchronizer_fn_name}"
+  region            = data.aws_region.current.region
+  retention_in_days = 7
+
+  tags = var.tags
+}
+
 resource "aws_lambda_function" "kb_synchronizer" {
   function_name    = local.kb_synchronizer_fn_name
   filename         = data.archive_file.kb_synchronizer_src.output_path
@@ -117,8 +125,8 @@ resource "aws_lambda_function" "kb_synchronizer" {
   memory_size = 512
   timeout     = 60
 
-  role = aws_iam_role.kb_synchronizer_fn.arn
-  #TODO: Log retention 1 week
+  role   = aws_iam_role.kb_synchronizer_fn.arn
+  region = data.aws_region.current.region
 
   environment {
     variables = {
@@ -133,7 +141,8 @@ resource "aws_lambda_function" "kb_synchronizer" {
     }
   }
 
-  tags = var.tags
+  depends_on = [aws_cloudwatch_log_group.kb_synchronizer_fn]
+  tags       = var.tags
 }
 
 /* -------------------------------------------------------------------------- */
