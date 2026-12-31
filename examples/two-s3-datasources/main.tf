@@ -145,7 +145,8 @@ resource "aws_bedrockagent_data_source" "this" {
 ### Automatic sync
 
 module "kb_synchronizer" {
-  source = "../../"
+  source  = "dxellor/knowledgebase-synchronizer/aws"
+  version = "~> 0.1"
 
   region                    = var.region
   prefix                    = local.name
